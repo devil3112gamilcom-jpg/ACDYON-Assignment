@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MarketNest — Every vendor. One counter.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,560;9..144,680&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14171F; --ink-2:#1C202B;
+    --paper:#F7F3EA; --paper-2:#EFE9DA;
+    --marigold:#E8A33D; --teal:#2A7F79; --coral:#E2543D;
+    --text-dark:#F1EDE3; --text-light:#23262E;
+    --muted-dark:#9BA0AE; --muted-light:#5B5E68;
+    --line-dark:#2C303B; --line-light:#DDD5C2;
+
+    --bg: var(--paper); --bg-2: var(--paper-2); --fg: var(--text-light);
+    --muted: var(--muted-light); --line: var(--line-light); --card-bg:#FFFFFF;
+
+    --display:'Fraunces',serif; --body:'IBM Plex Sans',sans-serif; --mono:'JetBrains Mono',monospace; --chalk:'Caveat',cursive;
+    --board-green:#1F4A3D; --board-green-2:#173A30;
+
+    --gold-grad: linear-gradient(135deg,#F0B25A 0%,#E8A33D 55%,#D98F27 100%);
+    --shadow-color: 20,17,10;
+    --shadow-sm: 0 1px 2px rgba(var(--shadow-color),.06), 0 2px 6px rgba(var(--shadow-color),.05);
+    --shadow-md: 0 4px 14px rgba(var(--shadow-color),.08), 0 1px 3px rgba(var(--shadow-color),.06);
+    --shadow-lg: 0 18px 44px rgba(var(--shadow-color),.14), 0 4px 12px rgba(var(--shadow-color),.07);
+    --glow-marigold: 0 6px 20px rgba(232,163,61,.35);
+  }
+  [data-theme="dark"]{
+    --bg:var(--ink); --bg-2:var(--ink-2); --fg:var(--text-dark);
+    --muted:var(--muted-dark); --line:var(--line-dark); --card-bg:#1A1E28;
+    --shadow-color: 0,0,0;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.25);
+    --shadow-md: 0 4px 16px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.3);
+    --shadow-lg: 0 20px 50px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.35);
+    --glow-marigold: 0 6px 24px rgba(232,163,61,.22);
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{ margin:0; background:var(--bg); color:var(--fg); font-family:var(--body); transition:background .3s ease,color .3s ease; overflow-x:hidden; position:relative; }
+  body{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"), linear-gradient(var(--bg),var(--bg));
+    background-attachment:fixed, fixed; background-size:140px 140px, cover;
+  }
+  ::selection{ background:var(--marigold); color:#1A1204; }
+  ::-webkit-scrollbar{ width:11px; }
+  ::-webkit-scrollbar-track{ background:var(--bg); }
+  ::-webkit-scrollbar-thumb{ background:var(--line); border-radius:8px; border:3px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover{ background:var(--muted); }
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+  a{ color:inherit; }
+  button{ font-family:inherit; }
+  .wrap{ max-width:1200px; margin:0 auto; padding:0 28px; }
+
+  /* ---------- NAV ---------- */
+  nav{ position:sticky; top:0; z-index:50; background:color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter:blur(14px) saturate(1.4); -webkit-backdrop-filter:blur(14px) saturate(1.4); border-bottom:1px solid var(--line); box-shadow:0 1px 0 rgba(var(--shadow-color),.02), var(--shadow-sm); }
+  .nav-inner{ display:flex; align-items:center; justify-content:space-between; padding:16px 28px; max-width:1200px; margin:0 auto; gap:16px; }
+  .logo{ font-family:var(--display); font-weight:680; font-size:1.42rem; letter-spacing:-0.01em; display:flex; align-items:center; gap:9px; flex:none; }
+  .logo-mark{ width:11px; height:11px; background:var(--gold-grad); border-radius:3px; transform:rotate(45deg); flex:none; box-shadow:var(--glow-marigold); }
+  .nav-links{ display:none; gap:26px; align-items:center; font-size:.9rem; color:var(--muted); }
+  .nav-links a{ text-decoration:none; position:relative; padding-bottom:2px; }
+  .nav-links a::after{ content:''; position:absolute; left:0; bottom:0; height:1px; width:0; background:var(--marigold); transition:width .2s ease; }
+  .nav-links a:hover{ color:var(--fg); }
+  .nav-links a:hover::after{ width:100%; }
+  @media (min-width:820px){ .nav-links{ display:flex; } }
+  .nav-actions{ display:flex; align-items:center; gap:12px; flex:none; }
+  .menu-toggle{ display:inline-flex; flex-direction:column; justify-content:center; gap:4px; width:38px; height:38px; border-radius:9px; border:1px solid var(--line); background:var(--card-bg); cursor:pointer; align-items:center; box-shadow:var(--shadow-sm); }
+  .menu-toggle span{ width:16px; height:1.5px; background:var(--fg); transition:transform .25s ease, opacity .2s ease; }
+  .menu-toggle.open span:nth-child(1){ transform:translateY(5.5px) rotate(45deg); }
+  .menu-toggle.open span:nth-child(2){ opacity:0; }
+  .menu-toggle.open span:nth-child(3){ transform:translateY(-5.5px) rotate(-45deg); }
+  @media (min-width:820px){ .menu-toggle{ display:none; } }
+  .mobile-menu{ max-height:0; overflow:hidden; background:var(--bg); border-bottom:1px solid transparent; transition:max-height .3s cubic-bezier(.4,0,.2,1), border-color .3s ease; }
+  .mobile-menu.open{ max-height:280px; border-color:var(--line); }
+  .mobile-menu-inner{ padding:6px 28px 20px; display:flex; flex-direction:column; gap:2px; }
+  .mobile-menu a{ padding:12px 4px; font-size:.95rem; text-decoration:none; color:var(--fg); border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
+  .mobile-menu a:last-of-type{ border-bottom:none; }
+  @media (min-width:820px){ .mobile-menu{ display:none; } }
+  .theme-toggle{ width:42px; height:24px; border-radius:20px; border:1px solid var(--line); background:var(--bg-2); position:relative; cursor:pointer; flex:none; padding:0; box-shadow:inset 0 1px 3px rgba(var(--shadow-color),.15); }
+  .theme-toggle::after{ content:''; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:var(--gold-grad); transition:transform .25s ease; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+  [data-theme="dark"] .theme-toggle::after{ transform:translateX(18px); }
+  .btn{ font-family:var(--body); font-weight:600; font-size:.88rem; padding:10px 18px; border-radius:9px; border:1px solid transparent; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; transition:transform .18s cubic-bezier(.3,1.4,.4,1), box-shadow .2s ease, background .2s ease, border-color .2s ease; position:relative; }
+  .btn:active{ transform:scale(.96); }
+  .btn-primary{ background:var(--gold-grad); color:#1A1204; box-shadow:var(--shadow-sm), var(--glow-marigold); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:var(--shadow-md), var(--glow-marigold); }
+  .btn-ghost{ border-color:var(--line); color:var(--fg); background:var(--card-bg); display:none; box-shadow:var(--shadow-sm); }
+  .btn-ghost:hover{ border-color:var(--muted); transform:translateY(-2px); box-shadow:var(--shadow-md); }
+  @media (min-width:700px){ .btn-ghost{ display:inline-flex; } }
+  .cart-btn{ position:relative; background:var(--card-bg); border:1px solid var(--line); border-radius:9px; width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; color:var(--fg); flex:none; box-shadow:var(--shadow-sm); transition:border-color .2s ease, transform .18s ease, box-shadow .2s ease; }
+  .cart-btn:hover{ border-color:var(--marigold); transform:translateY(-2px); box-shadow:var(--shadow-md); }
+  .cart-badge{ position:absolute; top:-6px; right:-6px; background:var(--coral); color:#fff; font-family:var(--mono); font-size:.65rem; min-width:17px; height:17px; border-radius:9px; display:flex; align-items:center; justify-content:center; padding:0 4px; transform:scale(0); transition:transform .2s cubic-bezier(.3,1.6,.5,1); }
+  .cart-badge.show{ transform:scale(1); }
+
+  /* ---------- HERO ---------- */
+  .hero{ padding:88px 0 56px; position:relative; overflow:hidden; }
+  .hero::before{
+    content:''; position:absolute; top:-180px; right:-120px; width:640px; height:640px; border-radius:50%;
+    background:radial-gradient(circle, color-mix(in srgb, var(--marigold) 22%, transparent) 0%, transparent 68%);
+    pointer-events:none; z-index:0;
+  }
+  .hero::after{
+    content:''; position:absolute; bottom:-220px; left:-160px; width:480px; height:480px; border-radius:50%;
+    background:radial-gradient(circle, color-mix(in srgb, var(--teal) 14%, transparent) 0%, transparent 70%);
+    pointer-events:none; z-index:0;
+  }
+  .hero .wrap{ position:relative; z-index:2; }
+  .hero-grid{ display:grid; grid-template-columns:1fr; gap:48px; align-items:center; }
+  @media (min-width:920px){ .hero-grid{ grid-template-columns:1.15fr .85fr; } }
+  .eyebrow{ font-family:var(--mono); font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; color:var(--teal); display:flex; align-items:center; gap:10px; margin-bottom:24px; }
+  .eyebrow::before{ content:''; width:22px; height:1px; background:var(--teal); }
+
+  .hero-top-row{ display:flex; align-items:flex-start; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+
+  .audience-toggle{ display:inline-flex; border:1px solid var(--line); border-radius:999px; padding:4px; margin-bottom:28px; background:var(--card-bg); position:relative; box-shadow:var(--shadow-sm); }
+  .audience-toggle button{ border:none; background:transparent; padding:8px 18px; border-radius:999px; font-size:.85rem; font-weight:600; color:var(--muted); cursor:pointer; transition:color .25s ease; position:relative; z-index:1; }
+  .audience-toggle button.active{ color:#1A1204; }
+  .toggle-pill{ position:absolute; top:4px; left:4px; height:calc(100% - 8px); width:calc(50% - 4px); background:var(--gold-grad); border-radius:999px; transition:transform .3s cubic-bezier(.4,0,.2,1); z-index:0; box-shadow:0 2px 8px rgba(232,163,61,.4); }
+  [data-audience="vendor"] .toggle-pill{ transform:translateX(100%); }
+
+  .stamp-mark{ font-family:var(--mono); font-size:.66rem; letter-spacing:.05em; text-transform:uppercase; color:var(--coral); border:1.5px dashed color-mix(in srgb, var(--coral) 55%, transparent); border-radius:10px; padding:9px 14px; transform:rotate(-4deg); white-space:nowrap; margin-bottom:28px; opacity:.85; }
+  .stamp-mark b{ display:block; font-family:var(--display); font-style:italic; font-size:.92rem; letter-spacing:0; color:var(--coral); margin-top:1px; }
+
+  h1{ font-family:var(--display); font-weight:680; font-size:clamp(2.5rem,5.4vw,4.2rem); line-height:1.03; letter-spacing:-0.02em; margin:0 0 20px; max-width:15ch; min-height:2.1em; }
+  h1 .word{ display:inline-block; opacity:0; transform:translateY(16px); animation:wordIn .6s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes wordIn{ to{ opacity:1; transform:translateY(0); } }
+  h1 em{ font-style:italic; background:var(--gold-grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero-sub{ font-size:1.12rem; color:var(--muted); max-width:44ch; line-height:1.55; margin:0 0 34px; min-height:3.3em; transition:opacity .2s ease; }
+  .hero-cta{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:56px; }
+  .btn-lg{ padding:14px 26px; font-size:.95rem; border-radius:11px; }
+
+  .facts{ display:flex; gap:36px; flex-wrap:wrap; padding-top:28px; border-top:1px solid var(--line); }
+  .fact-num{ font-family:var(--mono); font-size:1.6rem; font-weight:600; background:var(--gold-grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .fact-label{ font-size:.78rem; color:var(--muted); margin-top:2px; }
+
+  /* ---------- HERO RECEIPT (signature visual) ---------- */
+  .receipt-wrap{ display:flex; justify-content:center; perspective:1400px; }
+  .receipt{
+    width:min(300px,88vw); background:#FBF8F1; color:var(--text-light); border-radius:4px;
+    padding:26px 24px 30px; box-shadow:var(--shadow-lg); transform:rotate(3.5deg);
+    animation:receiptFloat 6s ease-in-out infinite; position:relative; font-family:var(--mono);
+  }
+  [data-theme="dark"] .receipt{ color:var(--text-light); }
+  @keyframes receiptFloat{ 0%,100%{ transform:rotate(3.5deg) translateY(0); } 50%{ transform:rotate(2deg) translateY(-10px); } }
+  .receipt::before, .receipt::after{
+    content:''; position:absolute; left:0; right:0; height:12px;
+    background-image:radial-gradient(circle at 10px 6px, transparent 6px, var(--bg) 6.5px);
+    background-size:20px 12px; background-repeat:repeat-x;
+  }
+  .receipt::before{ top:-6px; }
+  .receipt::after{ bottom:-6px; transform:scaleY(-1); }
+  .receipt-brand{ text-align:center; font-family:var(--display); font-weight:680; font-style:italic; font-size:1.1rem; letter-spacing:.01em; margin-bottom:2px; color:var(--text-light); }
+  .receipt-sub{ text-align:center; font-size:.62rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted-light); margin-bottom:16px; }
+  .receipt-rule{ border:none; border-top:1.5px dashed var(--line-light); margin:14px 0; }
+  .receipt-line{ display:flex; justify-content:space-between; gap:10px; font-size:.74rem; line-height:1.9; color:var(--text-light); }
+  .receipt-line span:first-child{ color:var(--muted-light); }
+  .receipt-vendor{ font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:var(--teal); margin-top:10px; margin-bottom:2px; }
+  .receipt-total{ display:flex; justify-content:space-between; font-size:.95rem; font-weight:700; margin-top:14px; color:var(--text-light); }
+  .receipt-stamp{ position:absolute; right:18px; bottom:64px; font-family:var(--display); font-style:italic; font-weight:680; font-size:.85rem; color:var(--teal); border:2px solid var(--teal); border-radius:6px; padding:3px 10px; transform:rotate(-11deg); opacity:.9; }
+  .receipt-foot{ text-align:center; font-size:.6rem; color:var(--muted-light); margin-top:16px; letter-spacing:.04em; }
+
+  /* ---------- TICKER ---------- */
+  .ticker{ background:var(--ink); border-top:1px solid var(--line-dark); border-bottom:1px solid var(--line-dark); overflow:hidden; position:relative; z-index:3; }
+  [data-theme="dark"] .ticker{ background:#0D0F14; }
+  .ticker::before, .ticker::after{ content:''; position:absolute; top:0; bottom:0; width:80px; z-index:2; pointer-events:none; }
+  .ticker::before{ left:0; background:linear-gradient(90deg, var(--ink), transparent); }
+  .ticker::after{ right:0; background:linear-gradient(270deg, var(--ink), transparent); }
+  [data-theme="dark"] .ticker::before{ background:linear-gradient(90deg, #0D0F14, transparent); }
+  [data-theme="dark"] .ticker::after{ background:linear-gradient(270deg, #0D0F14, transparent); }
+  .ticker-track{ display:flex; width:max-content; animation:tickerScroll 38s linear infinite; }
+  .ticker:hover .ticker-track{ animation-play-state:paused; }
+  @keyframes tickerScroll{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+  .ticker-item{ display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:.8rem; color:var(--text-dark); padding:13px 26px; white-space:nowrap; border-right:1px solid var(--line-dark); }
+  .ticker-dot{ width:6px; height:6px; border-radius:50%; flex:none; background:var(--teal); box-shadow:0 0 0 3px rgba(42,127,121,.25); }
+  .ticker-dot.gold{ background:var(--marigold); box-shadow:0 0 0 3px rgba(232,163,61,.25); }
+  .ticker-dot.coral{ background:var(--coral); box-shadow:0 0 0 3px rgba(226,84,61,.25); }
+  .ticker-item b{ color:var(--marigold); font-weight:600; }
+
+  /* ---------- SEARCH + DIRECTORY ---------- */
+
+  .directory{ padding:36px 0 100px; }
+  .directory-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:28px; flex-wrap:wrap; }
+  .directory-title{ font-family:var(--display); font-size:clamp(1.6rem,3vw,2.2rem); font-weight:560; margin:0; }
+  .directory-title em{ font-style:italic; background:var(--gold-grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .directory-sub{ color:var(--muted); font-size:.92rem; max-width:36ch; margin:8px 0 0; }
+  .search-box{ position:relative; width:100%; max-width:280px; }
+  .search-box input{ width:100%; padding:11px 14px 11px 36px; border-radius:9px; border:1px solid var(--line); background:var(--card-bg); color:var(--fg); font-family:var(--body); font-size:.88rem; outline:none; transition:border-color .2s ease, box-shadow .2s ease; box-shadow:var(--shadow-sm); }
+  .search-box input:focus{ border-color:var(--marigold); box-shadow:var(--shadow-sm), 0 0 0 3px color-mix(in srgb, var(--marigold) 18%, transparent); }
+  .search-box svg{ position:absolute; left:11px; top:50%; transform:translateY(-50%); width:15px; height:15px; color:var(--muted); pointer-events:none; }
+  .empty-state{ display:none; padding:40px; text-align:center; color:var(--muted); font-size:.9rem; }
+  .empty-state.show{ display:block; }
+
+  .board{ border:1px solid var(--line); border-radius:18px; overflow:hidden; background:var(--card-bg); box-shadow:var(--shadow-lg); }
+  .stall-row{ display:grid; grid-template-columns:64px 1fr 1fr; border-bottom:1px solid var(--line); }
+  .stall-head{ background:var(--bg-2); font-family:var(--mono); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .stall-head > div{ padding:12px 16px; }
+  .stall{ display:grid; grid-template-columns:64px 1fr 1fr; align-items:center; cursor:pointer; transition:background .18s ease; position:relative; border-bottom:1px solid var(--line); }
+  .stall::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--gold-grad); transform:scaleY(0); transition:transform .22s cubic-bezier(.3,1,.4,1); transform-origin:center; }
+  .stall:hover::before{ transform:scaleY(1); }
+  .board .stall:last-child{ border-bottom:none; }
+  .stall:hover{ background:color-mix(in srgb, var(--marigold) 10%, transparent); }
+  .stall:hover .stall-num{ color:var(--marigold); }
+  .stall:hover .swatch{ transform:scale(1.1) rotate(-3deg); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2), 0 6px 16px -2px rgba(var(--shadow-color),.35); }
+  .stall-num{ font-family:var(--mono); font-size:.85rem; color:var(--muted); padding:18px 16px; transition:color .18s ease; }
+  .stall-name{ padding:18px 16px; display:flex; align-items:center; gap:14px; }
+  .swatch{ width:34px; height:34px; border-radius:9px; flex:none; transition:transform .2s cubic-bezier(.3,1.4,.4,1), box-shadow .2s ease; box-shadow:inset 0 0 0 1px rgba(255,255,255,.15), 0 2px 6px rgba(var(--shadow-color),.12); }
+  .stall-meta{ display:flex; flex-direction:column; }
+  .stall-cat{ font-weight:600; font-size:.98rem; display:flex; align-items:center; gap:8px; }
+  .stall-tag{ font-family:var(--mono); font-size:.62rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--teal); background:color-mix(in srgb, var(--teal) 14%, transparent); border:1px solid color-mix(in srgb, var(--teal) 30%, transparent); border-radius:5px; padding:2px 7px; }
+  .stall-count{ font-family:var(--mono); font-size:.76rem; color:var(--muted); }
+  .reveal-row{ opacity:0; transform:translateY(10px); transition:opacity .4s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
+  .reveal-row.in{ opacity:1; transform:translateY(0); }
+  .stall-detail{ padding:18px 16px; color:var(--muted); font-size:.86rem; display:flex; align-items:center; justify-content:space-between; }
+  .stall-arrow{ opacity:0; transform:translateX(-6px); transition:all .18s ease; color:var(--marigold); font-family:var(--mono); }
+  .stall:hover .stall-arrow{ opacity:1; transform:translateX(0); }
+  @media (max-width:640px){
+    .stall-row, .stall{ grid-template-columns:44px 1fr; }
+    .stall-head > div:nth-child(3), .stall-detail{ display:none; }
+    .stall-num{ padding:16px 10px; }
+  }
+  .reveal{ opacity:0; transform:translateY(18px); transition:opacity .5s ease, transform .5s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* ---------- DRAWERS ---------- */
+  .overlay{ position:fixed; inset:0; background:rgba(10,8,4,.55); backdrop-filter:blur(2px); opacity:0; pointer-events:none; transition:opacity .25s ease; z-index:90; }
+  .overlay.show{ opacity:1; pointer-events:all; }
+  .drawer{ position:fixed; top:0; right:0; height:100%; width:min(420px,100%); background:var(--bg); border-left:1px solid var(--line); z-index:95; transform:translateX(100%); transition:transform .32s cubic-bezier(.25,.9,.25,1); display:flex; flex-direction:column; box-shadow:var(--shadow-lg); }
+  .drawer.show{ transform:translateX(0); }
+  .drawer-head{ padding:22px 22px 16px; border-bottom:1px solid var(--line); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .drawer-title-row{ display:flex; align-items:center; gap:12px; }
+  .drawer-swatch{ width:30px; height:30px; border-radius:7px; flex:none; }
+  .drawer-title{ font-family:var(--display); font-size:1.35rem; font-weight:560; margin:0; }
+  .drawer-close{ background:transparent; border:1px solid var(--line); width:32px; height:32px; border-radius:8px; cursor:pointer; color:var(--fg); flex:none; }
+  .drawer-close:hover{ border-color:var(--coral); color:var(--coral); }
+  .drawer-tag{ font-family:var(--mono); font-size:.72rem; color:var(--muted); padding:12px 22px 0; }
+  .drawer-body{ flex:1; overflow-y:auto; padding:14px 22px 22px; }
+  .listing{ display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .listing:last-child{ border-bottom:none; }
+  .listing-thumb{ width:48px; height:48px; border-radius:9px; flex:none; box-shadow:inset 0 0 0 1px rgba(255,255,255,.15), 0 2px 6px rgba(var(--shadow-color),.1); }
+  .listing-info{ flex:1; min-width:0; }
+  .listing-name{ font-weight:600; font-size:.92rem; }
+  .listing-price{ font-family:var(--mono); font-size:.8rem; color:var(--muted); }
+  .listing-add{ background:transparent; border:1px solid var(--line); border-radius:7px; padding:7px 12px; font-size:.8rem; font-weight:600; cursor:pointer; color:var(--fg); flex:none; transition:all .15s ease; }
+  .listing-add:hover{ border-color:var(--marigold); color:var(--marigold); box-shadow:0 0 0 3px color-mix(in srgb, var(--marigold) 14%, transparent); }
+  .listing-add.added{ background:var(--teal); border-color:var(--teal); color:#fff; box-shadow:0 3px 10px rgba(42,127,121,.35); }
+
+  .cart-drawer .drawer-body{ display:flex; flex-direction:column; }
+  .cart-empty{ color:var(--muted); font-size:.9rem; padding:30px 0; text-align:center; }
+  .cart-item{ display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .cart-item-thumb{ width:40px; height:40px; border-radius:7px; flex:none; }
+  .cart-item-info{ flex:1; min-width:0; }
+  .cart-item-name{ font-size:.88rem; font-weight:600; }
+  .cart-item-price{ font-family:var(--mono); font-size:.76rem; color:var(--muted); }
+  .cart-remove{ background:none; border:none; color:var(--muted); cursor:pointer; font-size:1.1rem; line-height:1; padding:4px; }
+  .cart-remove:hover{ color:var(--coral); }
+  .cart-summary{ margin-top:auto; padding-top:16px; border-top:1px solid var(--line); }
+  .cart-total-row{ display:flex; justify-content:space-between; font-weight:600; margin-bottom:14px; }
+  .cart-demo-note{ font-family:var(--mono); font-size:.7rem; color:var(--muted); margin-top:10px; text-align:center; }
+
+  /* ---------- VENDOR SPOTLIGHT ---------- */
+  .spotlight{ padding:20px 0 100px; }
+  .spotlight-head{ margin-bottom:32px; max-width:56ch; }
+  .spotlight-grid{ display:grid; grid-template-columns:1fr; gap:22px; }
+  @media (min-width:800px){ .spotlight-grid{ grid-template-columns:repeat(3,1fr); } }
+  .spot-card{ background:var(--card-bg); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:var(--shadow-md); transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease; }
+  .spot-card:hover{ transform:translateY(-6px); box-shadow:var(--shadow-lg); }
+  .spot-top{ height:112px; position:relative; }
+  .spot-rank{ position:absolute; top:14px; left:16px; font-family:var(--mono); font-size:.72rem; font-weight:600; color:#fff; background:rgba(0,0,0,.28); backdrop-filter:blur(4px); border-radius:6px; padding:4px 8px; letter-spacing:.03em; }
+  .spot-body{ padding:20px 22px 24px; }
+  .spot-cat{ font-family:var(--mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; color:var(--teal); margin-bottom:8px; }
+  .spot-body h3{ font-family:var(--display); font-weight:560; font-size:1.28rem; margin:0 0 8px; }
+  .spot-body p{ color:var(--muted); font-size:.88rem; line-height:1.5; margin:0 0 14px; }
+  .spot-stat{ display:flex; gap:8px; font-family:var(--mono); font-size:.76rem; color:var(--fg); font-weight:600; }
+  .spot-stat span:nth-child(2){ color:var(--muted); font-weight:400; }
+  .spot-stat span:last-child{ color:var(--muted); font-weight:400; }
+
+  /* ---------- HOW IT WORKS ---------- */
+  .strip{ padding:80px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--bg-2); }
+  .strip-grid{ display:grid; grid-template-columns:1fr; gap:36px; }
+  @media (min-width:800px){ .strip-grid{ grid-template-columns:repeat(3,1fr); } }
+  .step{ padding:22px; border-radius:14px; border:1px solid transparent; transition:background .25s ease, transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .step.highlight{ background:var(--card-bg); border-color:var(--line); transform:translateY(-4px); box-shadow:var(--shadow-lg); }
+  .step-tag{ font-family:var(--mono); font-size:.78rem; color:var(--teal); margin-bottom:10px; letter-spacing:.04em; }
+  .step h3{ font-family:var(--display); font-weight:560; font-size:1.3rem; margin:0 0 10px; }
+  .step p{ color:var(--muted); font-size:.92rem; line-height:1.55; margin:0; }
+
+  /* ---------- PRICING (chalkboard) ---------- */
+  .pricing{ padding:90px 0 100px; }
+  .pricing-head{ max-width:56ch; margin:0 auto 36px; text-align:center; }
+  .pricing-head .eyebrow{ justify-content:center; }
+  .pricing-head .eyebrow::before{ display:none; }
+  .board-frame{ background:#5C4530; border-radius:14px; padding:14px; box-shadow:var(--shadow-lg); }
+  [data-theme="dark"] .board-frame{ background:#4A3826; }
+  .chalkboard{
+    background:var(--board-green); border-radius:6px; padding:44px 28px 36px; position:relative; overflow:hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 15%, rgba(255,255,255,.05), transparent 55%),
+      radial-gradient(ellipse at 80% 85%, rgba(255,255,255,.04), transparent 55%);
+  }
+  .chalkboard::after{
+    content:''; position:absolute; inset:0; opacity:.5; mix-blend-mode:overlay; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  }
+  .chalk-heading{ font-family:var(--chalk); color:#F2EFE4; text-align:center; font-size:2.2rem; font-weight:600; margin:0 0 4px; position:relative; z-index:1; transform:rotate(-.6deg); }
+  .chalk-sub{ font-family:var(--mono); text-align:center; color:#C9C2A8; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; margin-bottom:34px; position:relative; z-index:1; }
+  .chalk-grid{ display:grid; grid-template-columns:1fr; gap:0; position:relative; z-index:1; }
+  @media (min-width:840px){ .chalk-grid{ grid-template-columns:repeat(3,1fr); } }
+  .chalk-card{ padding:26px 24px; border-top:2px dashed rgba(242,239,228,.25); text-align:center; }
+  @media (min-width:840px){ .chalk-card{ border-top:none; border-left:2px dashed rgba(242,239,228,.25); } .chalk-card:first-child{ border-left:none; } }
+  .chalk-card:first-child{ border-top:none; }
+  .chalk-tier{ font-family:var(--chalk); font-size:1.55rem; color:#F2EFE4; font-weight:600; margin-bottom:2px; }
+  .chalk-fee{ font-family:var(--chalk); font-size:2.6rem; color:var(--marigold); font-weight:700; line-height:1; margin:10px 0 2px; }
+  .chalk-fee span{ font-size:1.1rem; color:#C9C2A8; font-family:var(--mono); }
+  .chalk-rent{ font-family:var(--mono); font-size:.74rem; color:#9FD8C8; margin-bottom:16px; }
+  .chalk-list{ list-style:none; margin:0 0 20px; padding:0; font-family:var(--body); font-size:.86rem; color:#D6D2C2; line-height:2; }
+  .chalk-badge{ display:inline-block; font-family:var(--mono); font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:#1A1204; background:var(--marigold); border-radius:5px; padding:3px 9px; margin-bottom:14px; transform:rotate(-2deg); }
+  .chalk-card .btn{ width:100%; justify-content:center; }
+  .chalk-note{ text-align:center; font-family:var(--mono); font-size:.72rem; color:#9BA598; margin-top:30px; position:relative; z-index:1; }
+
+  /* ---------- VENDOR VOICES (corkboard) ---------- */
+  .reviews{ padding:20px 0 100px; }
+  .corkboard{
+    border-radius:20px; padding:44px 28px 40px; position:relative; overflow:hidden;
+    background:#B98A54; box-shadow:var(--shadow-lg);
+    background-image:
+      radial-gradient(circle at 22% 28%, rgba(0,0,0,.12) 0, transparent 3%),
+      radial-gradient(circle at 68% 62%, rgba(0,0,0,.1) 0, transparent 3%),
+      radial-gradient(circle at 85% 18%, rgba(0,0,0,.1) 0, transparent 3%),
+      radial-gradient(circle at 12% 78%, rgba(0,0,0,.1) 0, transparent 3%);
+  }
+  [data-theme="dark"] .corkboard{ background:#8A6438; }
+  .corkboard::after{
+    content:''; position:absolute; inset:0; opacity:.55; mix-blend-mode:multiply; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  }
+  .review-grid{ display:grid; grid-template-columns:1fr; gap:26px 22px; position:relative; z-index:1; }
+  @media (min-width:720px){ .review-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (min-width:1080px){ .review-grid{ grid-template-columns:repeat(3,1fr); } }
+  .review-card{
+    background:#FBF8F1; border-radius:3px; padding:22px 20px 20px; box-shadow:0 10px 22px -6px rgba(30,18,4,.4), 0 2px 6px rgba(30,18,4,.15);
+    position:relative; transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .review-card:nth-child(1){ transform:rotate(-2.2deg); }
+  .review-card:nth-child(2){ transform:rotate(1.6deg); }
+  .review-card:nth-child(3){ transform:rotate(-1.2deg); }
+  .review-card:nth-child(4){ transform:rotate(2deg); }
+  .review-card:nth-child(5){ transform:rotate(-1.6deg); }
+  .review-card:nth-child(6){ transform:rotate(1.1deg); }
+  .review-card:hover{ transform:rotate(0deg) translateY(-4px) scale(1.02); box-shadow:0 16px 30px -6px rgba(30,18,4,.45), 0 2px 6px rgba(30,18,4,.15); z-index:2; }
+  .review-pin{ position:absolute; top:-9px; left:50%; transform:translateX(-50%); width:16px; height:16px; border-radius:50%; background:radial-gradient(circle at 32% 30%, #F0A088, var(--coral) 60%); box-shadow:0 3px 6px rgba(0,0,0,.35); }
+  .review-stars{ color:var(--marigold); font-size:.82rem; letter-spacing:2px; margin-bottom:10px; }
+  .review-quote{ font-family:var(--display); font-style:italic; color:var(--text-light); font-size:.98rem; line-height:1.5; margin:0 0 16px; }
+  .review-who{ display:flex; align-items:center; gap:10px; }
+  .review-avatar{ width:32px; height:32px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:680; font-size:.85rem; color:#fff; }
+  .review-name{ font-size:.82rem; font-weight:600; color:var(--text-light); }
+  .review-role{ font-family:var(--mono); font-size:.68rem; color:var(--muted-light); }
+
+  /* ---------- FAQ (market rules) ---------- */
+  .faq{ padding:20px 0 100px; }
+  .faq-wrap{ max-width:760px; margin:0 auto; }
+  .faq-item{ border-bottom:1px solid var(--line); }
+  .faq-item:first-child{ border-top:1px solid var(--line); }
+  .faq-q{ width:100%; background:transparent; border:none; text-align:left; padding:22px 4px; display:flex; align-items:center; justify-content:space-between; gap:16px; cursor:pointer; color:var(--fg); }
+  .faq-q-text{ display:flex; align-items:baseline; gap:14px; font-family:var(--display); font-size:1.06rem; font-weight:560; }
+  .faq-q-num{ font-family:var(--mono); font-size:.76rem; color:var(--marigold); flex:none; }
+  .faq-icon{ flex:none; width:26px; height:26px; border-radius:50%; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; position:relative; transition:transform .25s ease, border-color .25s ease; }
+  .faq-icon::before, .faq-icon::after{ content:''; position:absolute; background:var(--muted); transition:transform .25s ease, background .25s ease; }
+  .faq-icon::before{ width:10px; height:1.5px; }
+  .faq-icon::after{ width:1.5px; height:10px; }
+  .faq-item.open .faq-icon{ border-color:var(--marigold); transform:rotate(180deg); }
+  .faq-item.open .faq-icon::after{ transform:scaleY(0); }
+  .faq-item.open .faq-icon::before{ background:var(--marigold); }
+  .faq-a{ max-height:0; overflow:hidden; transition:max-height .3s cubic-bezier(.4,0,.2,1); }
+  .faq-a-inner{ padding:0 4px 22px 40px; color:var(--muted); font-size:.92rem; line-height:1.6; max-width:60ch; }
+
+  .cta-foot{ padding:0 0 110px; text-align:center; }
+  .cta-panel{ position:relative; padding:78px 32px; border-radius:26px; overflow:hidden; background:var(--bg-2); border:1px solid var(--line); box-shadow:var(--shadow-lg); }
+  .cta-panel::before{
+    content:''; position:absolute; inset:0; opacity:.9;
+    background:radial-gradient(560px 320px at 18% 12%, color-mix(in srgb, var(--marigold) 20%, transparent), transparent 65%),
+               radial-gradient(480px 300px at 86% 90%, color-mix(in srgb, var(--teal) 16%, transparent), transparent 65%);
+    pointer-events:none;
+  }
+  .cta-panel > *{ position:relative; z-index:1; }
+  .cta-foot h2{ font-family:var(--display); font-weight:680; font-size:clamp(2rem,4.5vw,3.2rem); margin:0 0 18px; letter-spacing:-0.02em; }
+  .cta-foot h2 em{ font-style:italic; background:var(--gold-grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .cta-foot p{ color:var(--muted); max-width:40ch; margin:0 auto 34px; }
+  .notify-row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:26px; max-width:380px; margin-left:auto; margin-right:auto; }
+  .notify-row input{ flex:1; min-width:180px; padding:12px 16px; border-radius:9px; border:1px solid var(--line); background:var(--card-bg); color:var(--fg); font-family:var(--body); font-size:.88rem; outline:none; transition:border-color .2s ease, box-shadow .2s ease; box-shadow:var(--shadow-sm); }
+  .notify-row input:focus{ border-color:var(--marigold); box-shadow:var(--shadow-sm), 0 0 0 3px color-mix(in srgb, var(--marigold) 18%, transparent); }
+  .notify-note{ font-family:var(--mono); font-size:.72rem; color:var(--muted); margin-top:14px; transition:color .2s ease; }
+  .notify-note.sent{ color:var(--teal); }
+
+  footer{ border-top:1px solid var(--line); padding:64px 0 28px; background:var(--bg-2); }
+  .foot-grid{ display:grid; grid-template-columns:1.4fr repeat(3,1fr); gap:36px; padding-bottom:44px; }
+  @media (max-width:800px){ .foot-grid{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:480px){ .foot-grid{ grid-template-columns:1fr; } }
+  .foot-brand{ font-family:var(--display); font-weight:680; font-size:1.25rem; display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .foot-tagline{ color:var(--muted); font-size:.86rem; line-height:1.6; max-width:32ch; margin:0; }
+  .foot-col-title{ font-family:var(--mono); font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:14px; }
+  .foot-col a{ display:block; text-decoration:none; color:var(--fg); font-size:.88rem; padding:6px 0; opacity:.85; transition:opacity .15s ease, color .15s ease; }
+  .foot-col a:hover{ opacity:1; color:var(--marigold); }
+  .foot-bottom{ border-top:1px solid var(--line); padding-top:22px; }
+  .foot-inner{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; font-size:.8rem; color:var(--muted); }
+  .foot-inner div:first-child{ display:flex; align-items:center; gap:8px; }
+  .foot-mark{ width:8px; height:8px; background:var(--gold-grad); border-radius:2px; transform:rotate(45deg); flex:none; }
+
+  #egg{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.55); z-index:999; }
+  #egg.show{ display:flex; }
+  .stamp{ font-family:var(--display); font-weight:680; font-size:3rem; color:var(--coral); border:6px solid var(--coral); padding:14px 34px; border-radius:12px; transform:rotate(-8deg); background:var(--paper); animation:stampIn .35s cubic-bezier(.2,1.4,.4,1); text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.35); }
+  @keyframes stampIn{ from{ transform:rotate(-8deg) scale(.5); opacity:0; } to{ transform:rotate(-8deg) scale(1); opacity:1; } }
+
+  .toast{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--fg); color:var(--bg); font-size:.85rem; font-weight:600; padding:12px 20px; border-radius:9px; opacity:0; pointer-events:none; transition:all .25s ease; z-index:120; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body data-theme="light" data-audience="buyer">
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo"><span class="logo-mark"></span>MarketNest</div>
+    <div class="nav-links">
+      <a href="#directory">Categories</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#sell">Sell on MarketNest</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"></button>
+      <button class="cart-btn" id="cartBtn" aria-label="Open cart">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+      <a href="#" class="btn btn-ghost">Sign in</a>
+      <a href="#sell" class="btn btn-primary">Open a stall</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <div class="mobile-menu-inner">
+      <a href="#directory">Categories <span>→</span></a>
+      <a href="#how">How it works <span>→</span></a>
+      <a href="#pricing">What it costs <span>→</span></a>
+      <a href="#reviews">Vendor voices <span>→</span></a>
+      <a href="#faq">Market rules <span>→</span></a>
+      <a href="#sell">Sell on MarketNest <span>→</span></a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Multi-vendor marketplace</div>
+
+        <div class="hero-top-row">
+          <div class="audience-toggle" id="audienceToggle">
+            <div class="toggle-pill"></div>
+            <button class="active" data-audience="buyer">I'm buying</button>
+            <button data-audience="vendor">I'm selling</button>
+          </div>
+          <div class="stamp-mark">Directory open<b>6 stalls trading</b></div>
+        </div>
+
+        <h1 id="heroTitle"></h1>
+        <p class="hero-sub" id="heroSub"></p>
+        <div class="hero-cta" id="heroCta"></div>
+
+        <div class="facts">
+          <div class="fact"><div class="fact-num" data-target="6">0</div><div class="fact-label">stall categories live in the directory</div></div>
+          <div class="fact"><div class="fact-num" data-target="1">0</div><div class="fact-label">checkout for every vendor's items</div></div>
+          <div class="fact"><div class="fact-num" data-target="3">0</div><div class="fact-label">stack layers: React, Node/Express, MongoDB</div></div>
+        </div>
+      </div>
+
+      <div class="receipt-wrap">
+        <div class="receipt">
+          <div class="receipt-brand">MarketNest</div>
+          <div class="receipt-sub">One counter · Order summary</div>
+          <hr class="receipt-rule">
+          <div class="receipt-vendor">Bakery &amp; Homemade</div>
+          <div class="receipt-line"><span>Chocolate truffle cake</span><span>₹899</span></div>
+          <div class="receipt-vendor">Fashion</div>
+          <div class="receipt-line"><span>Handloom cotton kurta</span><span>₹1,290</span></div>
+          <div class="receipt-vendor">Wellness</div>
+          <div class="receipt-line"><span>Cold-pressed body oil</span><span>₹640</span></div>
+          <hr class="receipt-rule">
+          <div class="receipt-total"><span>Total · 1 checkout</span><span>₹2,829</span></div>
+          <div class="receipt-stamp">Sealed</div>
+          <div class="receipt-foot">3 vendors · 1 buyer · 0 extra tabs</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="ticker">
+  <div class="ticker-track" id="tickerTrack"></div>
+</section>
+
+<section class="directory" id="directory">
+  <div class="wrap">
+    <div class="directory-head reveal">
+      <div>
+        <h2 class="directory-title">The stall <em>directory</em></h2>
+        <p class="directory-sub">Every category is its own stall. Click one to see sample listings and try the cart.</p>
+      </div>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="stallSearch" placeholder="Search stalls…" autocomplete="off">
+      </div>
+    </div>
+    <div class="board reveal" id="board">
+      <div class="stall-row stall-head">
+        <div>No.</div><div>Stall</div><div>What's there</div>
+      </div>
+    </div>
+    <div class="empty-state" id="emptyState">No stalls match "<span id="emptyQuery"></span>" — try a different search.</div>
+  </div>
+</section>
+
+<section class="spotlight">
+  <div class="wrap">
+    <div class="spotlight-head reveal">
+      <div class="eyebrow" style="margin-bottom:12px;">Vendor spotlight</div>
+      <h2 class="directory-title">Three stalls, <em>this week</em></h2>
+      <p class="directory-sub">A rotating look at who's trading well right now — chosen from real order volume, not paid placement.</p>
+    </div>
+    <div class="spotlight-grid">
+      <div class="spot-card reveal">
+        <div class="spot-top" style="background:linear-gradient(135deg,#E2543D,#F0A088);">
+          <span class="spot-rank">01</span>
+        </div>
+        <div class="spot-body">
+          <div class="spot-cat">Bakery &amp; Homemade</div>
+          <h3>Maya's Oven</h3>
+          <p>Order-ahead cakes and cookie boxes — sells out most Fridays by noon.</p>
+          <div class="spot-stat"><span>★ 4.9</span><span>·</span><span>212 orders</span></div>
+        </div>
+      </div>
+      <div class="spot-card reveal" style="transition-delay:80ms;">
+        <div class="spot-top" style="background:linear-gradient(135deg,#2A7F79,#7FC4BE);">
+          <span class="spot-rank">02</span>
+        </div>
+        <div class="spot-body">
+          <div class="spot-cat">Fashion</div>
+          <h3>Loom &amp; Line</h3>
+          <p>Handloom cotton pieces from a two-person studio in Gorakhpur.</p>
+          <div class="spot-stat"><span>★ 4.8</span><span>·</span><span>168 orders</span></div>
+        </div>
+      </div>
+      <div class="spot-card reveal" style="transition-delay:160ms;">
+        <div class="spot-top" style="background:linear-gradient(135deg,#E8A33D,#F3CD8A);">
+          <span class="spot-rank">03</span>
+        </div>
+        <div class="spot-body">
+          <div class="spot-cat">Home &amp; Kitchen</div>
+          <h3>Firewell Ironworks</h3>
+          <p>Hand-forged cast iron, seasoned and ready to cook on day one.</p>
+          <div class="spot-stat"><span>★ 4.9</span><span>·</span><span>140 orders</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="strip" id="how">
+  <div class="wrap">
+    <div class="strip-grid">
+      <div class="step" data-for="vendor" id="stepVendor">
+        <div class="step-tag">FOR VENDORS</div>
+        <h3>Open a stall in minutes</h3>
+        <p>List products, set your own pricing and pace, and get a dashboard built for one shop — not an enterprise back office you'll never use fully.</p>
+      </div>
+      <div class="step" data-for="buyer" id="stepBuyer">
+        <div class="step-tag">FOR BUYERS</div>
+        <h3>One cart, many vendors</h3>
+        <p>Add items from different stalls and check out once. Each vendor ships and fulfills their own orders, tracked from a single order page.</p>
+      </div>
+      <div class="step" id="stepStack">
+        <div class="step-tag">UNDER THE HOOD</div>
+        <h3>Built on MERN</h3>
+        <p>Node/Express APIs, MongoDB catalogs per vendor, and a React storefront — designed so adding a new stall doesn't mean touching the core platform.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <div class="pricing-head reveal">
+      <div class="eyebrow">What it costs</div>
+      <h2 class="directory-title">No rent for a shop <em>you don't have yet</em></h2>
+      <p class="directory-sub" style="margin-left:auto; margin-right:auto;">Every stall pays the same way markets always have — a small cut per sale, not a subscription you owe whether you sell or not.</p>
+    </div>
+    <div class="board-frame reveal">
+      <div class="chalkboard">
+        <div class="chalk-heading">Today's rates</div>
+        <div class="chalk-sub">// chalked up fresh each quarter — never mid-order</div>
+        <div class="chalk-grid">
+          <div class="chalk-card">
+            <div class="chalk-tier">Open Stall</div>
+            <div class="chalk-fee">0<span>₹/mo</span></div>
+            <div class="chalk-rent">8% commission per sale</div>
+            <ul class="chalk-list">
+              <li>List up to 15 products</li>
+              <li>Shared checkout &amp; buyer traffic</li>
+              <li>Basic order dashboard</li>
+            </ul>
+            <a href="#sell" class="btn btn-ghost">Start free</a>
+          </div>
+          <div class="chalk-card">
+            <div class="chalk-badge">Most stalls pick this</div>
+            <div class="chalk-tier">Full Stall</div>
+            <div class="chalk-fee">299<span>₹/mo</span></div>
+            <div class="chalk-rent">5% commission per sale</div>
+            <ul class="chalk-list">
+              <li>Unlimited products</li>
+              <li>Sales &amp; inventory analytics</li>
+              <li>Priority order support</li>
+            </ul>
+            <a href="#sell" class="btn btn-primary">Open a stall</a>
+          </div>
+          <div class="chalk-card">
+            <div class="chalk-tier">Corner Stall</div>
+            <div class="chalk-fee">799<span>₹/mo</span></div>
+            <div class="chalk-rent">3% commission per sale</div>
+            <ul class="chalk-list">
+              <li>Everything in Full Stall</li>
+              <li>Homepage spotlight rotation</li>
+              <li>Dedicated onboarding call</li>
+            </ul>
+            <a href="#sell" class="btn btn-ghost">Talk to us</a>
+          </div>
+        </div>
+        <div class="chalk-note">Cancel anytime — your listings just move back to Open Stall rates.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="reviews" id="reviews">
+  <div class="wrap">
+    <div class="pricing-head reveal">
+      <div class="eyebrow">Vendor &amp; buyer voices</div>
+      <h2 class="directory-title">Pinned to <em>the board</em></h2>
+      <p class="directory-sub" style="margin-left:auto; margin-right:auto;">Unedited notes from people actually running stalls and filling carts.</p>
+    </div>
+    <div class="corkboard reveal">
+      <div class="review-grid">
+        <div class="review-card">
+          <div class="review-pin"></div>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"I stopped juggling three delivery apps for my bakes. One dashboard, one payout, done."</p>
+          <div class="review-who">
+            <div class="review-avatar" style="background:var(--coral);">MO</div>
+            <div><div class="review-name">Maya, Maya's Oven</div><div class="review-role">Bakery &amp; Homemade vendor</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-pin"></div>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"Bought a kurta, tea, and a notebook in one checkout. Didn't even notice they were three different sellers."</p>
+          <div class="review-who">
+            <div class="review-avatar" style="background:var(--teal);">RK</div>
+            <div><div class="review-name">Riya K.</div><div class="review-role">Buyer, Ludhiana</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-pin"></div>
+          <div class="review-stars">★★★★☆</div>
+          <p class="review-quote">"Commission is fair and the payout timeline is actually predictable — planning stock is so much easier now."</p>
+          <div class="review-who">
+            <div class="review-avatar" style="background:var(--marigold); color:#1A1204;">LL</div>
+            <div><div class="review-name">Loom &amp; Line</div><div class="review-role">Fashion vendor</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-pin"></div>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"Went from spreadsheet chaos to a real order dashboard in one afternoon. Setup was genuinely painless."</p>
+          <div class="review-who">
+            <div class="review-avatar" style="background:#5B7FA6;">FI</div>
+            <div><div class="review-name">Firewell Ironworks</div><div class="review-role">Home &amp; Kitchen vendor</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-pin"></div>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"I like that every stall keeps its own voice — it doesn't feel like a big anonymous marketplace."</p>
+          <div class="review-who">
+            <div class="review-avatar" style="background:var(--coral);">AS</div>
+            <div><div class="review-name">Arjun S.</div><div class="review-role">Buyer &amp; student</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-pin"></div>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"Support answered before I'd even finished explaining the issue. Small team, clearly cares."</p>
+          <div class="review-who">
+            <div class="review-avatar" style="background:var(--teal);">B&amp;B</div>
+            <div><div class="review-name">Bamboo &amp; Bark</div><div class="review-role">Wellness vendor</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="pricing-head reveal">
+      <div class="eyebrow">Before you ask</div>
+      <h2 class="directory-title">Market <em>rules</em></h2>
+      <p class="directory-sub" style="margin-left:auto; margin-right:auto;">The questions we get from almost every new vendor and buyer.</p>
+    </div>
+    <div class="faq-wrap reveal" id="faqWrap"></div>
+  </div>
+</section>
+
+<section class="cta-foot" id="sell">
+  <div class="wrap">
+    <div class="cta-panel">
+      <h2 id="ctaHeading">Bring your shop to <em>the counter.</em></h2>
+      <p id="ctaSub">MarketNest is in active development. If you're building or selling something small, this is where it'll live.</p>
+      <a href="#" class="btn btn-primary btn-lg" id="ctaBtn">Get early access</a>
+      <form class="notify-row" id="notifyForm">
+        <input type="email" placeholder="you@email.com" id="notifyEmail" required autocomplete="off">
+        <button type="submit" class="btn btn-ghost">Notify me</button>
+      </form>
+      <div class="notify-note" id="notifyNote">No spam — one email when a stall near you opens.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand"><span class="logo-mark"></span>MarketNest</div>
+        <p class="foot-tagline">Every independent vendor, one shared checkout. Built as a MERN-stack multi-vendor marketplace.</p>
+      </div>
+      <div class="foot-col">
+        <div class="foot-col-title">Marketplace</div>
+        <a href="#directory">Stall directory</a>
+        <a href="#reviews">Vendor voices</a>
+        <a href="#pricing">Pricing</a>
+      </div>
+      <div class="foot-col">
+        <div class="foot-col-title">Sell</div>
+        <a href="#sell">Open a stall</a>
+        <a href="#how">How checkout works</a>
+        <a href="#faq">Market rules</a>
+      </div>
+      <div class="foot-col">
+        <div class="foot-col-title">Project</div>
+        <a href="#" onclick="return false;">Stack: React · Node/Express · MongoDB</a>
+        <a href="#" onclick="return false;">Status: active development</a>
+      </div>
+    </div>
+    <div class="foot-bottom foot-inner">
+      <div><span class="foot-mark"></span>MarketNest — a multi-vendor marketplace project.</div>
+      <div>Built with the MERN stack.</div>
+    </div>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="stallDrawer">
+  <div class="drawer-head">
+    <div class="drawer-title-row">
+      <div class="drawer-swatch" id="drawerSwatch"></div>
+      <h3 class="drawer-title" id="drawerTitle">Stall</h3>
+    </div>
+    <button class="drawer-close" id="drawerClose">✕</button>
+  </div>
+  <div class="drawer-tag">Sample listings — demo data, not a live catalog yet</div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<div class="drawer cart-drawer" id="cartDrawer">
+  <div class="drawer-head">
+    <h3 class="drawer-title">Your cart</h3>
+    <button class="drawer-close" id="cartClose">✕</button>
+  </div>
+  <div class="drawer-body" id="cartBody">
+    <div class="cart-empty">Nothing here yet — add something from a stall.</div>
+  </div>
+</div>
+
+<div id="egg"><div class="stamp">SOLD OUT<br><span style="font-size:1rem; display:block; font-family:var(--mono); margin-top:6px;">(the konami code, not the store)</span></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const stalls = [
+    { id:'home', num:'01', cat:'Home & Kitchen', color:'#E8A33D', count:'Cookware, decor, small appliances', run:'Run by independent home-goods vendors',
+      items:[ {name:'Cast-iron skillet, 10in', price:1450}, {name:'Ceramic pour-over set', price:890}, {name:'Linen table runner', price:520} ] },
+    { id:'fashion', num:'02', cat:'Fashion', color:'#2A7F79', count:'Apparel, footwear, accessories', run:'Curated by boutique sellers', tag:'Popular',
+      items:[ {name:'Handloom cotton kurta', price:1290}, {name:'Canvas tote, natural', price:399}, {name:'Block-print scarf', price:650} ] },
+    { id:'bakery', num:'03', cat:'Bakery & Homemade', color:'#E2543D', count:'Cakes, snacks, made-to-order treats', run:'Home-kitchen vendors, order-ahead', tag:'Popular',
+      items:[ {name:'Chocolate truffle cake, 1kg', price:899}, {name:'Assorted cookie box (12)', price:349}, {name:'Banana bread loaf', price:299} ] },
+    { id:'electronics', num:'04', cat:'Electronics', color:'#5B7FA6', count:'Accessories, refurbished gear', run:'Verified sellers only',
+      items:[ {name:'USB-C fast charger, 30W', price:799}, {name:'Refurbished wireless mouse', price:549}, {name:'Laptop sleeve, 14in', price:699} ] },
+    { id:'books', num:'05', cat:'Books & Stationery', color:'#8A6E4B', count:'New, used, and self-published', run:'Student and indie sellers', tag:'New',
+      items:[ {name:'Dot-grid notebook, A5', price:220}, {name:'Used engineering textbook', price:450}, {name:'Self-published poetry zine', price:150} ] },
+    { id:'wellness', num:'06', cat:'Wellness', color:'#B0784F', count:'Skincare, supplements, self-care', run:'Small-batch and local brands',
+      items:[ {name:'Cold-pressed body oil', price:640}, {name:'Herbal tea sampler (5)', price:380}, {name:'Bamboo toothbrush set', price:199} ] },
+  ];
+
+  const tickerItems = [
+    { dot:'gold', html:'<b>Maya\'s Oven</b> sold a chocolate truffle cake · 2 min ago' },
+    { dot:'', html:'<b>Loom & Line</b> listed a new block-print scarf' },
+    { dot:'coral', html:'6 stalls open now · checkout is shared across all of them' },
+    { dot:'gold', html:'<b>Firewell Ironworks</b> shipped a cast-iron skillet to Lucknow' },
+    { dot:'', html:'New vendor onboarded: <b>Bamboo & Bark</b> · Wellness' },
+    { dot:'coral', html:'<b>212 orders</b> placed through Bakery & Homemade this month' },
+    { dot:'gold', html:'One cart, six vendors — no separate checkouts' },
+  ];
+  const tickerTrack = document.getElementById('tickerTrack');
+  function tickerHTML(){
+    return tickerItems.map(t => `<div class="ticker-item"><span class="ticker-dot ${t.dot}"></span>${t.html}</div>`).join('');
+  }
+  tickerTrack.innerHTML = tickerHTML() + tickerHTML();
+
+  const board = document.getElementById('board');
+  const emptyState = document.getElementById('emptyState');
+  const emptyQuery = document.getElementById('emptyQuery');
+
+  function renderStalls(list){
+    board.querySelectorAll('.stall').forEach(el => el.remove());
+    list.forEach((s, i) => {
+      const row = document.createElement('div');
+      row.className = 'stall reveal-row';
+      row.dataset.id = s.id;
+      row.style.transitionDelay = (i * 45) + 'ms';
+      row.innerHTML = `
+        <div class="stall-num">${s.num}</div>
+        <div class="stall-name"><div class="swatch" style="background:${s.color}"></div>
+          <div class="stall-meta"><span class="stall-cat">${s.cat}${s.tag ? `<span class="stall-tag">${s.tag}</span>` : ''}</span><span class="stall-count">${s.count}</span></div>
+        </div>
+        <div class="stall-detail">${s.run} <span class="stall-arrow">view →</span></div>`;
+      row.addEventListener('click', () => openStall(s));
+      board.appendChild(row);
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      board.querySelectorAll('.reveal-row').forEach(el => el.classList.add('in'));
+    }));
+    emptyState.classList.toggle('show', list.length === 0);
+  }
+  renderStalls(stalls);
+
+  document.getElementById('stallSearch').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    const filtered = stalls.filter(s => s.cat.toLowerCase().includes(q) || s.count.toLowerCase().includes(q));
+    emptyQuery.textContent = e.target.value;
+    renderStalls(filtered);
+  });
+
+  const body = document.body;
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    body.setAttribute('data-theme', body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  const menuToggle = document.getElementById('menuToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuToggle.addEventListener('click', () => {
+    const open = mobileMenu.classList.toggle('open');
+    menuToggle.classList.toggle('open', open);
+    menuToggle.setAttribute('aria-expanded', open);
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    mobileMenu.classList.remove('open');
+    menuToggle.classList.remove('open');
+    menuToggle.setAttribute('aria-expanded', false);
+  }));
+
+  const faqs = [
+    { q:'How does one cart with six vendors actually ship?', a:'Each vendor packs and ships their own items independently — you get one order confirmation and one payment, but separate parcels may arrive on different days depending on each stall.' },
+    { q:'What happens if a vendor runs out of stock after I order?', a:'You get notified immediately and that line item is refunded automatically — the rest of your order from other stalls is unaffected.' },
+    { q:'Can I sell on MarketNest without a registered business?', a:'Yes — Open Stall is built for individuals and home-based sellers. You\'ll need a valid ID and a bank account for payouts, nothing more.' },
+    { q:'When do vendors get paid?', a:'Payouts run weekly, seven days after a buyer confirms delivery, straight to the bank account on file — no manual withdrawal step.' },
+    { q:'Is the commission the only fee vendors pay?', a:'Yes on Open Stall. Paid plans add a flat monthly rent in exchange for a lower per-sale commission — useful once you\'re selling consistently.' },
+  ];
+  const faqWrap = document.getElementById('faqWrap');
+  faqWrap.innerHTML = faqs.map((f,i) => `
+    <div class="faq-item" data-idx="${i}">
+      <button class="faq-q" aria-expanded="false">
+        <span class="faq-q-text"><span class="faq-q-num">Q${i+1}</span>${f.q}</span>
+        <span class="faq-icon"></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">${f.a}</div></div>
+    </div>`).join('');
+  faqWrap.querySelectorAll('.faq-item').forEach(item => {
+    const btn = item.querySelector('.faq-q');
+    const ans = item.querySelector('.faq-a');
+    btn.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      faqWrap.querySelectorAll('.faq-item.open').forEach(other => {
+        if(other !== item){ other.classList.remove('open'); other.querySelector('.faq-a').style.maxHeight = null; other.querySelector('.faq-q').setAttribute('aria-expanded','false'); }
+      });
+      item.classList.toggle('open', !isOpen);
+      btn.setAttribute('aria-expanded', String(!isOpen));
+      ans.style.maxHeight = !isOpen ? ans.scrollHeight + 'px' : null;
+    });
+  });
+
+  const heroCopy = {
+    buyer: {
+      title: ['Every', 'vendor.', '<em>One counter.</em>'],
+      sub: "MarketNest puts independent sellers under one roof and one checkout — so you stop juggling five tabs to buy from five shops.",
+      cta: `<a href="#directory" class="btn btn-primary btn-lg">Browse the market</a><a href="#how" class="btn btn-ghost btn-lg" style="display:inline-flex;">See how checkout works</a>`,
+      ctaHeading: 'Bring your shop to <em>the counter.</em>',
+      ctaSub: "MarketNest is in active development. If you're building or selling something small, this is where it'll live.",
+      ctaBtn: 'Get early access'
+    },
+    vendor: {
+      title: ['Your', 'stall.', '<em>Your rules.</em>'],
+      sub: "Set your own prices, pace, and stock — MarketNest handles the shared storefront, checkout, and buyer traffic so you don't build any of it yourself.",
+      cta: `<a href="#sell" class="btn btn-primary btn-lg">Start selling</a><a href="#directory" class="btn btn-ghost btn-lg" style="display:inline-flex;">See existing stalls</a>`,
+      ctaHeading: 'Your stall is <em>one form away.</em>',
+      ctaSub: "No storefront to build, no separate checkout to maintain. List your first product and MarketNest handles the rest.",
+      ctaBtn: 'Open a stall'
+    }
+  };
+
+  const heroTitle = document.getElementById('heroTitle');
+  const heroSub = document.getElementById('heroSub');
+  const heroCta = document.getElementById('heroCta');
+  const audienceToggle = document.getElementById('audienceToggle');
+  const stepVendor = document.getElementById('stepVendor');
+  const stepBuyer = document.getElementById('stepBuyer');
+  const ctaHeading = document.getElementById('ctaHeading');
+  const ctaSub = document.getElementById('ctaSub');
+  const ctaBtn = document.getElementById('ctaBtn');
+
+  function renderTitle(words){
+    heroTitle.innerHTML = words.map((w,i) => `<span class="word" style="animation-delay:${i*90}ms">${w} </span>`).join('');
+  }
+
+  function setAudience(a, animate){
+    body.setAttribute('data-audience', a);
+    audienceToggle.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.audience === a));
+    const c = heroCopy[a];
+    if(animate){
+      heroSub.style.opacity = 0;
+      setTimeout(() => { heroSub.textContent = c.sub; heroSub.style.opacity = 1; }, 150);
+    } else {
+      heroSub.textContent = c.sub;
+    }
+    renderTitle(c.title);
+    heroCta.innerHTML = c.cta;
+    ctaHeading.innerHTML = c.ctaHeading;
+    ctaSub.textContent = c.ctaSub;
+    ctaBtn.textContent = c.ctaBtn;
+    stepVendor.classList.toggle('highlight', a === 'vendor');
+    stepBuyer.classList.toggle('highlight', a === 'buyer');
+  }
+  audienceToggle.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => setAudience(b.dataset.audience, true));
+  });
+  setAudience('buyer', false);
+
+  const factEls = document.querySelectorAll('.fact-num');
+  const factObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        const el = e.target, target = parseInt(el.dataset.target,10);
+        let cur = 0;
+        const step = () => { cur++; el.textContent = cur; if(cur < target) requestAnimationFrame(() => setTimeout(step, 120)); };
+        step();
+        factObserver.unobserve(el);
+      }
+    });
+  }, { threshold:0.5 });
+  factEls.forEach(el => factObserver.observe(el));
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold:0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  const overlay = document.getElementById('overlay');
+  const stallDrawer = document.getElementById('stallDrawer');
+  const cartDrawer = document.getElementById('cartDrawer');
+  const drawerTitle = document.getElementById('drawerTitle');
+  const drawerSwatch = document.getElementById('drawerSwatch');
+  const drawerBody = document.getElementById('drawerBody');
+
+  function fmt(v){ return '₹' + v.toLocaleString('en-IN'); }
+
+  function openStall(s){
+    drawerTitle.textContent = s.cat;
+    drawerSwatch.style.background = s.color;
+    drawerBody.innerHTML = s.items.map((it, idx) => `
+      <div class="listing">
+        <div class="listing-thumb" style="background:${s.color}; opacity:${0.55 + idx*0.15}"></div>
+        <div class="listing-info"><div class="listing-name">${it.name}</div><div class="listing-price">${fmt(it.price)}</div></div>
+        <button class="listing-add" data-stall="${s.id}" data-name="${it.name}" data-price="${it.price}">Add</button>
+      </div>`).join('');
+    drawerBody.querySelectorAll('.listing-add').forEach(btn => {
+      btn.addEventListener('click', () => {
+        addToCart({ stall:btn.dataset.stall, name:btn.dataset.name, price:parseInt(btn.dataset.price,10) });
+        btn.textContent = 'Added ✓';
+        btn.classList.add('added');
+        showToast(`${btn.dataset.name} added to cart`);
+        setTimeout(() => { btn.textContent = 'Add'; btn.classList.remove('added'); }, 1400);
+      });
+    });
+    closeCart();
+    overlay.classList.add('show');
+    stallDrawer.classList.add('show');
+  }
+  function closeStall(){ stallDrawer.classList.remove('show'); if(!cartDrawer.classList.contains('show')) overlay.classList.remove('show'); }
+  document.getElementById('drawerClose').addEventListener('click', closeStall);
+
+  let cart = [];
+  const cartBadge = document.getElementById('cartBadge');
+  const cartBody = document.getElementById('cartBody');
+
+  function addToCart(item){ cart.push(item); renderCart(); }
+  function removeFromCart(idx){ cart.splice(idx,1); renderCart(); }
+  function renderCart(){
+    cartBadge.textContent = cart.length;
+    cartBadge.classList.toggle('show', cart.length > 0);
+    if(cart.length === 0){
+      cartBody.innerHTML = `<div class="cart-empty">Nothing here yet — add something from a stall.</div>`;
+      return;
+    }
+    const total = cart.reduce((sum,i) => sum + i.price, 0);
+    cartBody.innerHTML = cart.map((i,idx) => `
+      <div class="cart-item">
+        <div class="cart-item-thumb" style="background:${(stalls.find(s=>s.id===i.stall)||{}).color || '#ccc'}"></div>
+        <div class="cart-item-info"><div class="cart-item-name">${i.name}</div><div class="cart-item-price">${fmt(i.price)}</div></div>
+        <button class="cart-remove" data-idx="${idx}" aria-label="Remove">✕</button>
+      </div>`).join('') + `
+      <div class="cart-summary">
+        <div class="cart-total-row"><span>Subtotal</span><span>${fmt(total)}</span></div>
+        <button class="btn btn-primary" style="width:100%; justify-content:center;">Checkout</button>
+        <div class="cart-demo-note">// demo cart — one checkout across all vendors, no live payment</div>
+      </div>`;
+    cartBody.querySelectorAll('.cart-remove').forEach(btn => {
+      btn.addEventListener('click', () => removeFromCart(parseInt(btn.dataset.idx,10)));
+    });
+  }
+  renderCart();
+
+  function openCart(){ closeStall(); overlay.classList.add('show'); cartDrawer.classList.add('show'); }
+  function closeCart(){ cartDrawer.classList.remove('show'); if(!stallDrawer.classList.contains('show')) overlay.classList.remove('show'); }
+  document.getElementById('cartBtn').addEventListener('click', openCart);
+  document.getElementById('cartClose').addEventListener('click', closeCart);
+  overlay.addEventListener('click', () => { closeStall(); closeCart(); });
+
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  const notifyForm = document.getElementById('notifyForm');
+  const notifyNote = document.getElementById('notifyNote');
+  notifyForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('notifyEmail').value.trim();
+    notifyNote.textContent = `We'll email ${email} — thanks for the early interest.`;
+    notifyNote.classList.add('sent');
+    showToast('Added to the notify list ✓');
+    notifyForm.reset();
+  });
+
+  const seq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  let pos = 0;
+  window.addEventListener('keydown', (e) => {
+    pos = (e.key === seq[pos]) ? pos + 1 : 0;
+    if(pos === seq.length){
+      pos = 0;
+      const egg = document.getElementById('egg');
+      egg.classList.add('show');
+      setTimeout(() => egg.classList.remove('show'), 1600);
+    }
+  });
+</script>
+</body>
+</html>
