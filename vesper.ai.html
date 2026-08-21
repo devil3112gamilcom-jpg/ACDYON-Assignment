@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VESPER — Voice Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#060a14;
+    --bg-panel:#0d1526;
+    --bg-panel-2:#101c33;
+    --accent-cyan:#3fe0d0;
+    --accent-amber:#ffb454;
+    --accent-red:#ff5f6d;
+    --text-primary:#e8eef5;
+    --text-muted:#5c7089;
+    --border-line:#1b2740;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:
+      radial-gradient(circle at 50% 0%, rgba(63,224,208,0.06), transparent 55%),
+      var(--bg-void);
+    color:var(--text-primary);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 28px;
+    border-bottom:1px solid var(--border-line);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    color:var(--text-muted);
+  }
+  .topbar .brand{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:0.14em;
+    color:var(--text-primary);
+  }
+  .brand span{color:var(--accent-cyan);}
+  .status-pill{
+    display:flex; align-items:center; gap:8px;
+    padding:6px 14px;
+    border:1px solid var(--border-line);
+    border-radius:100px;
+    background:var(--bg-panel);
+  }
+  .status-dot{
+    width:7px; height:7px; border-radius:50%;
+    background:var(--text-muted);
+    transition:background .3s ease, box-shadow .3s ease;
+  }
+  .status-dot.idle{background:var(--text-muted);}
+  .status-dot.listening{background:var(--accent-cyan); box-shadow:0 0 10px var(--accent-cyan); animation:blink 1.2s infinite;}
+  .status-dot.processing{background:var(--accent-amber); box-shadow:0 0 10px var(--accent-amber); animation:blink .6s infinite;}
+  .status-dot.speaking{background:var(--accent-cyan); box-shadow:0 0 10px var(--accent-cyan);}
+  .status-dot.error{background:var(--accent-red); box-shadow:0 0 10px var(--accent-red);}
+  @keyframes blink{50%{opacity:.35;}}
+  .clock{color:var(--text-muted);}
+
+  /* ---------- Main stage ---------- */
+  .stage{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:32px 20px 12px;
+    position:relative;
+  }
+  .orb-wrap{
+    position:relative;
+    width:min(340px, 70vw);
+    height:min(340px, 70vw);
+    display:flex; align-items:center; justify-content:center;
+  }
+  svg.orb-svg{ width:100%; height:100%; overflow:visible; }
+  .ring{ fill:none; stroke:var(--accent-cyan); opacity:0.55; transform-origin:center; }
+  .core{ fill:url(#coreGrad); }
+  .core-glow{ fill:var(--accent-cyan); opacity:0.18; filter:blur(6px); }
+
+  .mic-btn{
+    position:absolute;
+    width:84px; height:84px;
+    border-radius:50%;
+    background:var(--bg-panel-2);
+    border:1px solid var(--border-line);
+    color:var(--text-primary);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .15s ease, border-color .2s ease, background .2s ease;
+    box-shadow:0 0 0 0 rgba(63,224,208,0);
+  }
+  .mic-btn:hover{ border-color:var(--accent-cyan); }
+  .mic-btn:active{ transform:scale(0.96); }
+  .mic-btn:focus-visible{ outline:2px solid var(--accent-cyan); outline-offset:4px; }
+  .mic-btn.on{ background:rgba(63,224,208,0.12); border-color:var(--accent-cyan); }
+  .mic-btn svg{ width:28px; height:28px; }
+
+  .status-label{
+    margin-top:22px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    min-height:18px;
+    text-align:center;
+  }
+  .status-label b{ color:var(--accent-cyan); font-weight:500; }
+
+  .device-picker{
+    margin-top:16px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .device-picker label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+  }
+  .device-picker select{
+    background:var(--bg-panel);
+    border:1px solid var(--border-line);
+    color:var(--text-primary);
+    border-radius:8px;
+    padding:7px 10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    max-width:min(260px, 60vw);
+  }
+  .device-picker select:focus-visible{ outline:2px solid var(--accent-cyan); outline-offset:1px; }
+
+  .mic-banner{
+    background:rgba(255,95,109,0.08);
+    border:1px solid rgba(255,95,109,0.35);
+    color:var(--text-primary);
+    border-radius:10px;
+    padding:12px 14px;
+    margin-bottom:12px;
+    font-size:13px;
+    line-height:1.5;
+  }
+
+  /* ---------- Transcript ---------- */
+  .console{
+    width:100%;
+    max-width:680px;
+    margin:0 auto;
+    padding:0 20px 24px;
+  }
+  .log{
+    display:flex; flex-direction:column; gap:10px;
+    max-height:34vh;
+    overflow-y:auto;
+    padding:16px 18px;
+    background:var(--bg-panel);
+    border:1px solid var(--border-line);
+    border-radius:12px;
+    font-size:14px;
+    line-height:1.5;
+  }
+  .log:empty::before{
+    content:"No transmissions yet. Tap the mic or type below to begin.";
+    color:var(--text-muted);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+  }
+  .line{ display:flex; gap:10px; }
+  .line .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    color:var(--text-muted);
+    padding-top:2px;
+    flex-shrink:0;
+    width:52px;
+  }
+  .line.user .tag{ color:var(--accent-amber); }
+  .line.assistant .tag{ color:var(--accent-cyan); }
+  .line p{ color:var(--text-primary); }
+
+  .input-row{
+    display:flex; gap:10px;
+    margin-top:12px;
+  }
+  .input-row input{
+    flex:1;
+    background:var(--bg-panel);
+    border:1px solid var(--border-line);
+    border-radius:10px;
+    padding:12px 14px;
+    color:var(--text-primary);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+  }
+  .input-row input:focus-visible{ outline:2px solid var(--accent-cyan); outline-offset:1px; }
+  .input-row button{
+    background:var(--bg-panel-2);
+    border:1px solid var(--border-line);
+    color:var(--text-primary);
+    border-radius:10px;
+    padding:0 18px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.06em;
+    cursor:pointer;
+    transition:border-color .2s ease;
+  }
+  .input-row button:hover{ border-color:var(--accent-cyan); }
+  .input-row button:focus-visible{ outline:2px solid var(--accent-cyan); outline-offset:1px; }
+
+  .footnote{
+    text-align:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:var(--text-muted);
+    padding:0 20px 20px;
+    letter-spacing:0.04em;
+  }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">VESPER<span>·</span>AI</div>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <span class="clock" id="clock">--:--:--</span>
+      <div class="status-pill">
+        <div class="status-dot idle" id="statusDot"></div>
+        <span id="statusPillText">IDLE</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="orb-wrap">
+      <svg class="orb-svg" viewBox="0 0 200 200">
+        <defs>
+          <radialGradient id="coreGrad" cx="50%" cy="45%" r="60%">
+            <stop offset="0%" stop-color="#daffff"/>
+            <stop offset="55%" stop-color="#3fe0d0"/>
+            <stop offset="100%" stop-color="#0d3b3a"/>
+          </radialGradient>
+        </defs>
+        <circle class="core-glow" cx="100" cy="100" r="52"/>
+        <circle class="ring" id="ring1" cx="100" cy="100" r="60" stroke-width="1"/>
+        <circle class="ring" id="ring2" cx="100" cy="100" r="72" stroke-width="1" opacity="0.35"/>
+        <circle class="ring" id="ring3" cx="100" cy="100" r="84" stroke-width="0.6" opacity="0.2"/>
+        <circle class="core" id="coreCircle" cx="100" cy="100" r="34"/>
+      </svg>
+      <button class="mic-btn" id="micBtn" aria-label="Start listening" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/>
+          <path d="M19 11a7 7 0 0 1-14 0"/>
+          <path d="M12 18v3"/>
+        </svg>
+      </button>
+    </div>
+    <div class="status-label" id="statusLabel">Tap the mic to <b>speak</b>, or type a command below</div>
+    <div class="device-picker">
+      <label for="micDeviceSelect">Mic</label>
+      <select id="micDeviceSelect">
+        <option value="">Loading devices…</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="console">
+    <div class="log" id="log"></div>
+    <div class="input-row">
+      <input type="text" id="textInput" placeholder="Type a command…" autocomplete="off">
+      <button id="sendBtn">SEND</button>
+    </div>
+  </div>
+  <div class="footnote">Speech recognition requires Chrome or Edge · Mic audio stays in your browser · Brain: Claude · The picker selects your input device; browser speech-to-text always uses your OS default mic</div>
+
+<script>
+(function(){
+  const micBtn = document.getElementById('micBtn');
+  const statusDot = document.getElementById('statusDot');
+  const statusPillText = document.getElementById('statusPillText');
+  const statusLabel = document.getElementById('statusLabel');
+  const log = document.getElementById('log');
+  const textInput = document.getElementById('textInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const ring1 = document.getElementById('ring1');
+  const ring2 = document.getElementById('ring2');
+  const ring3 = document.getElementById('ring3');
+  const coreCircle = document.getElementById('coreCircle');
+
+  let history = [];
+  let listening = false;
+  let audioCtx, analyser, micStream, rafId;
+  let selectedDeviceId = '';
+
+  // ---- Mic device picker ----
+  const micDeviceSelect = document.getElementById('micDeviceSelect');
+
+  async function refreshMicList(){
+    try{
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const inputs = devices.filter(d => d.kind === 'audioinput');
+      micDeviceSelect.innerHTML = '';
+
+      if(inputs.length === 0){
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No microphones found';
+        micDeviceSelect.appendChild(opt);
+        return;
+      }
+
+      inputs.forEach((d, i) => {
+        const opt = document.createElement('option');
+        opt.value = d.deviceId;
+        // Labels are blank until mic permission is granted once
+        opt.textContent = d.label || `Microphone ${i + 1}`;
+        micDeviceSelect.appendChild(opt);
+      });
+
+      // Keep the previously selected device if it still exists
+      if(selectedDeviceId && inputs.some(d => d.deviceId === selectedDeviceId)){
+        micDeviceSelect.value = selectedDeviceId;
+      }else{
+        selectedDeviceId = micDeviceSelect.value;
+      }
+    }catch(e){
+      console.warn('Could not list microphones', e);
+      micDeviceSelect.innerHTML = '<option value="">Device list unavailable</option>';
+    }
+  }
+
+  micDeviceSelect.addEventListener('change', () => {
+    selectedDeviceId = micDeviceSelect.value;
+    // If we're already listening, restart the visualizer stream on the new device
+    if(listening){
+      stopAudioReactive();
+      startAudioReactive();
+    }
+  });
+
+  if(navigator.mediaDevices && navigator.mediaDevices.enumerateDevices){
+    refreshMicList();
+    navigator.mediaDevices.ondevicechange = refreshMicList;
+  }else{
+    micDeviceSelect.innerHTML = '<option value="">Not supported in this browser</option>';
+  }
+
+  // ---- Clock ----
+  function tickClock(){
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-GB');
+  }
+  tickClock(); setInterval(tickClock, 1000);
+
+  // ---- Status control ----
+  function setStatus(state, label){
+    statusDot.className = 'status-dot ' + state;
+    statusPillText.textContent = state.toUpperCase();
+    if(label) statusLabel.innerHTML = label;
+  }
+
+  // ---- Transcript ----
+  function addLine(role, text){
+    const div = document.createElement('div');
+    div.className = 'line ' + role;
+    div.innerHTML = `<span class="tag">${role === 'user' ? 'YOU' : 'VESPER'}</span><p></p>`;
+    div.querySelector('p').textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // ---- Ring animation (idle ambient pulse) ----
+  let ambientT = 0;
+  function ambientLoop(){
+    ambientT += 0.02;
+    if(!listening && !document.body.classList.contains('speaking')){
+      const s = 1 + Math.sin(ambientT) * 0.02;
+      coreCircle.setAttribute('r', 34 * s);
+    }
+    requestAnimationFrame(ambientLoop);
+  }
+  ambientLoop();
+
+  // ---- Mic audio-reactive rings ----
+  async function startAudioReactive(){
+    try{
+      const constraints = selectedDeviceId
+        ? { audio: { deviceId: { exact: selectedDeviceId } } }
+        : { audio: true };
+      micStream = await navigator.mediaDevices.getUserMedia(constraints);
+      // Now that permission is granted, device labels become readable — refresh the list
+      refreshMicList();
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioCtx.createMediaStreamSource(micStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+
+      function loop(){
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for(let i=0;i<data.length;i++) sum += data[i];
+        const avg = sum / data.length; // 0-255
+        const amp = Math.min(avg / 60, 1.4);
+        ring1.setAttribute('r', 60 + amp*10);
+        ring2.setAttribute('r', 72 + amp*16);
+        ring3.setAttribute('r', 84 + amp*22);
+        coreCircle.setAttribute('r', 34 + amp*8);
+        rafId = requestAnimationFrame(loop);
+      }
+      loop();
+    }catch(e){
+      console.warn('Mic access denied or unavailable', e);
+      handleMicError(e);
+    }
+  }
+
+  function inIframe(){
+    try{ return window.self !== window.top; }catch(e){ return true; }
+  }
+
+  function handleMicError(e){
+    stopListeningUI();
+    if(e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError'){
+      if(inIframe()){
+        setStatus('error', 'Mic blocked by <b>embedded view</b> — open in a new tab (see banner below)');
+        showMicBanner(
+          "This page is embedded and the browser won't grant it microphone access here. " +
+          "Open the file directly in its own browser tab — download it, then double-click it " +
+          "(or drag it into a new tab) — and the permission prompt will work normally."
+        );
+      }else{
+        setStatus('error', 'Mic permission <b>denied</b> — see fix below');
+        showMicBanner(
+          "Microphone access was denied. Click the padlock/site-info icon in your address bar, " +
+          "set Microphone to Allow, then reload this page."
+        );
+      }
+    }else if(e.name === 'NotFoundError' || e.name === 'DevicesNotFoundError'){
+      setStatus('error', 'No <b>microphone</b> detected');
+      showMicBanner("No microphone was found. Check that one is connected and enabled in your system settings, then reload.");
+    }else{
+      setStatus('error', 'Mic error — <b>' + (e.name || 'unknown') + '</b>');
+      showMicBanner("Microphone access failed (" + (e.message || e.name || 'unknown error') + "). Text input below still works.");
+    }
+  }
+
+  function showMicBanner(message){
+    let banner = document.getElementById('micBanner');
+    if(!banner){
+      banner = document.createElement('div');
+      banner.id = 'micBanner';
+      banner.className = 'mic-banner';
+      document.querySelector('.console').prepend(banner);
+    }
+    banner.textContent = message;
+  }
+  function stopAudioReactive(){
+    if(rafId) cancelAnimationFrame(rafId);
+    if(micStream) micStream.getTracks().forEach(t => t.stop());
+    if(audioCtx) audioCtx.close();
+    ring1.setAttribute('r', 60);
+    ring2.setAttribute('r', 72);
+    ring3.setAttribute('r', 84);
+    coreCircle.setAttribute('r', 34);
+  }
+
+  // ---- Speech recognition ----
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  if(SpeechRecognition){
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+
+    recognition.onresult = (e) => {
+      const transcript = e.results[0][0].transcript;
+      handleUserInput(transcript);
+    };
+    recognition.onerror = (e) => {
+      if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+        handleMicError({ name: 'NotAllowedError' });
+      }else if(e.error === 'no-speech'){
+        setStatus('error', 'No speech <b>detected</b> — try again');
+        stopListeningUI();
+      }else{
+        setStatus('error', 'Didn\'t catch that — <b>try again</b>');
+        stopListeningUI();
+      }
+    };
+    recognition.onend = () => {
+      if(listening) stopListeningUI();
+    };
+  }
+
+  function startListeningUI(){
+    listening = true;
+    micBtn.classList.add('on');
+    micBtn.setAttribute('aria-pressed','true');
+    setStatus('listening', '<b>Listening…</b> speak your command');
+    startAudioReactive();
+  }
+  function stopListeningUI(){
+    listening = false;
+    micBtn.classList.remove('on');
+    micBtn.setAttribute('aria-pressed','false');
+    stopAudioReactive();
+    setStatus('idle', 'Tap the mic to <b>speak</b>, or type a command below');
+  }
+
+  micBtn.addEventListener('click', () => {
+    if(!recognition){
+      setStatus('error', 'Voice input needs <b>Chrome or Edge</b> — use text below');
+      return;
+    }
+    if(listening){
+      recognition.stop();
+      stopListeningUI();
+    }else{
+      try{
+        recognition.start();
+        startListeningUI();
+      }catch(e){ /* already started */ }
+    }
+  });
+
+  // ---- Text fallback ----
+  sendBtn.addEventListener('click', () => {
+    const val = textInput.value.trim();
+    if(!val) return;
+    textInput.value = '';
+    handleUserInput(val);
+  });
+  textInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') sendBtn.click();
+  });
+
+  // ---- Brain ----
+  function localBrain(text){
+    const prompt = text.toLowerCase();
+    if(/\b(hello|hi|hey)\b/.test(prompt)){
+      return 'Hello. Vesper is online and ready.';
+    }
+    if(/\b(time|clock)\b/.test(prompt)){
+      return 'It is ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' where you are.';
+    }
+    if(/\b(date|day)\b/.test(prompt)){
+      return 'Today is ' + new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) + '.';
+    }
+    if(/\b(thank|thanks)\b/.test(prompt)){
+      return 'You are welcome.';
+    }
+    if(/\b(help|what can you do)\b/.test(prompt)){
+      return 'I can answer simple questions locally, tell you the time and date, and respond to voice or text commands.';
+    }
+    return 'I am running in local mode, so I cannot reach a remote language model right now. You said: ' + text;
+  }
+
+  async function askBrain(messages){
+    // A static page has no safe place to store an API key. Use a local brain
+    // unless the host provides a secure, same-origin endpoint.
+    const endpoint = window.VESPER_CONFIG && window.VESPER_CONFIG.endpoint;
+    if(!endpoint){
+      return localBrain(messages[messages.length - 1].content);
+    }
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages })
+    });
+    if(!response.ok) throw new Error('Brain endpoint returned HTTP ' + response.status);
+    const data = await response.json();
+    return data.reply || data.message || '';
+  }
+
+  async function handleUserInput(text){
+    addLine('user', text);
+    history.push({ role:'user', content:text });
+    setStatus('processing', '<b>Thinking…</b>');
+
+    try{
+      const reply = (await askBrain(history)).trim() || "I didn't get a usable reply that time.";
+      history.push({ role:'assistant', content:reply });
+      addLine('assistant', reply);
+      speak(reply);
+    }catch(err){
+      console.error(err);
+      setStatus('error', 'Connection <b>error</b> — try again');
+      addLine('assistant', 'I hit a connection error reaching my brain. Try again in a moment.');
+    }
+  }
+
+  // ---- Text-to-speech with word-boundary pulse ----
+  function speak(text){
+    if(!('speechSynthesis' in window)){
+      setStatus('idle', 'Tap the mic to <b>speak</b>, or type a command below');
+      return;
+    }
+    document.body.classList.add('speaking');
+    setStatus('speaking', '<b>Responding…</b>');
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 1.02;
+    utter.pitch = 0.95;
+
+    utter.onboundary = () => {
+      coreCircle.setAttribute('r', 40);
+      setTimeout(() => coreCircle.setAttribute('r', 34), 90);
+    };
+    utter.onend = () => {
+      document.body.classList.remove('speaking');
+      setStatus('idle', 'Tap the mic to <b>speak</b>, or type a command below');
+    };
+    speechSynthesis.cancel();
+    speechSynthesis.speak(utter);
+  }
+})();
+</script>
+</body>
+</html>
