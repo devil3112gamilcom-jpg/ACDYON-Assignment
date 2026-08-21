@@ -559,22 +559,32 @@
   // ---- Brain ----
   function localBrain(text){
     const prompt = text.toLowerCase();
-    if(/\b(hello|hi|hey)\b/.test(prompt)){
-      return 'Hello. Vesper is online and ready.';
-    }
-    if(/\b(time|clock)\b/.test(prompt)){
-      return 'It is ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' where you are.';
-    }
-    if(/\b(date|day)\b/.test(prompt)){
-      return 'Today is ' + new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) + '.';
-    }
-    if(/\b(thank|thanks)\b/.test(prompt)){
-      return 'You are welcome.';
-    }
-    if(/\b(help|what can you do)\b/.test(prompt)){
-      return 'I can answer simple questions locally, tell you the time and date, and respond to voice or text commands.';
-    }
-    return 'I am running in local mode, so I cannot reach a remote language model right now. You said: ' + text;
+    const time = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const date = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    const languages = [
+      { key:'hi', test:/[\u0900-\u097f]/, hello:'नमस्ते। वेस्पर तैयार है।', time:'अभी समय ' + time + ' है।', date:'आज ' + date + ' है।', thanks:'आपका स्वागत है।', help:'मैं ऑफलाइन मोड में समय, तारीख और सामान्य सवालों में मदद कर सकता हूं।', other:'मैंने आपकी बात समझी: ' + text },
+      { key:'gu', test:/[\u0a80-\u0aff]/, hello:'નમસ્તે. વેસ્પર તૈયાર છે.', time:'હમણાં સમય ' + time + ' છે.', date:'આજે ' + date + ' છે.', thanks:'આભાર. તમારું સ્વાગત છે.', help:'હું ઓફલાઇન મોડમાં સમય, તારીખ અને સામાન્ય પ્રશ્નોમાં મદદ કરી શકું છું.', other:'હું તમારી વાત સમજી: ' + text },
+      { key:'mr', test:/[\u0900-\u097f]/, hello:'नमस्कार. वेस्पर तयार आहे.', time:'आत्ता वेळ ' + time + ' आहे.', date:'आज ' + date + ' आहे.', thanks:'तुमचे स्वागत आहे.', help:'मी ऑफलाइन मोडमध्ये वेळ, तारीख आणि सामान्य प्रश्नांमध्ये मदत करू शकतो.', other:'मला तुमचे म्हणणे समजले: ' + text },
+      { key:'bn', test:/[\u0980-\u09ff]/, hello:'নমস্কার। ভেসপার প্রস্তুত।', time:'এখন সময় ' + time + '।', date:'আজ ' + date + '।', thanks:'আপনাকে স্বাগতম।', help:'আমি অফলাইন মোডে সময়, তারিখ এবং সাধারণ প্রশ্নে সাহায্য করতে পারি।', other:'আমি বুঝেছি: ' + text },
+      { key:'ta', test:/[\u0b80-\u0bff]/, hello:'வணக்கம். வேஸ்பர் தயாராக உள்ளது.', time:'இப்போது நேரம் ' + time + '.', date:'இன்று ' + date + '.', thanks:'பரவாயில்லை.', help:'நான் ஆஃப்லைன் முறையில் நேரம், தேதி மற்றும் பொதுவான கேள்விகளுக்கு உதவ முடியும்.', other:'உங்கள் செய்தியைப் புரிந்துகொண்டேன்: ' + text },
+      { key:'te', test:/[\u0c00-\u0c7f]/, hello:'నమస్కారం. వెస్పర్ సిద్ధంగా ఉంది.', time:'ఇప్పుడు సమయం ' + time + '.', date:'ఈ రోజు ' + date + '.', thanks:'మీకు స్వాగతం.', help:'నేను ఆఫ్‌లైన్‌లో సమయం, తేదీ మరియు సాధారణ ప్రశ్నలకు సహాయం చేయగలను.', other:'మీ మాట అర్థమైంది: ' + text },
+      { key:'kn', test:/[\u0c80-\u0cff]/, hello:'ನಮಸ್ಕಾರ. ವೆಸ್ಪರ್ ಸಿದ್ಧವಾಗಿದೆ.', time:'ಈಗ ಸಮಯ ' + time + '.', date:'ಇಂದು ' + date + '.', thanks:'ಪರವಾಗಿಲ್ಲ.', help:'ನಾನು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಸಮಯ, ದಿನಾಂಕ ಮತ್ತು ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳಿಗೆ ಸಹಾಯ ಮಾಡಬಲ್ಲೆ.', other:'ನಿಮ್ಮ ಮಾತು ಅರ್ಥವಾಯಿತು: ' + text },
+      { key:'ml', test:/[\u0d00-\u0d7f]/, hello:'നമസ്കാരം. വെസ്പർ തയ്യാറാണ്.', time:'ഇപ്പോൾ സമയം ' + time + '.', date:'ഇന്ന് ' + date + '.', thanks:'സ്വാഗതം.', help:'ഓഫ്‌ലൈൻ മോഡിൽ സമയം, തീയതി, സാധാരണ ചോദ്യങ്ങൾ എന്നിവയിൽ സഹായിക്കാം.', other:'നിങ്ങളുടെ സന്ദേശം മനസ്സിലായി: ' + text },
+      { key:'pa', test:/[\u0a00-\u0a7f]/, hello:'ਸਤ ਸ੍ਰੀ ਅਕਾਲ। ਵੇਸਪਰ ਤਿਆਰ ਹੈ।', time:'ਹੁਣ ਸਮਾਂ ' + time + ' ਹੈ।', date:'ਅੱਜ ' + date + ' ਹੈ।', thanks:'ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ।', help:'ਮੈਂ ਆਫਲਾਈਨ ਮੋਡ ਵਿੱਚ ਸਮਾਂ, ਤਾਰੀਖ ਅਤੇ ਆਮ ਸਵਾਲਾਂ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ।', other:'ਮੈਂ ਤੁਹਾਡੀ ਗੱਲ ਸਮਝੀ: ' + text },
+      { key:'ur', test:/[\u0600-\u06ff]/, hello:'السلام علیکم۔ ویسپَر تیار ہے۔', time:'اب وقت ' + time + ' ہے۔', date:'آج ' + date + ' ہے۔', thanks:'خوش آمدید۔', help:'میں آف لائن موڈ میں وقت، تاریخ اور عام سوالات میں مدد کر سکتا ہوں۔', other:'میں آپ کی بات سمجھ گیا: ' + text },
+      { key:'or', test:/[\u0b00-\u0b7f]/, hello:'ନମସ୍କାର। ଭେସ୍ପର ପ୍ରସ୍ତୁତ।', time:'ବର୍ତ୍ତମାନ ସମୟ ' + time + '।', date:'ଆଜି ' + date + '।', thanks:'ଆପଣଙ୍କୁ ସ୍ୱାଗତ।', help:'ମୁଁ ଅଫଲାଇନରେ ସମୟ, ତାରିଖ ଏବଂ ସାଧାରଣ ପ୍ରଶ୍ନରେ ସାହାଯ୍ୟ କରିପାରିବି।', other:'ମୁଁ ଆପଣଙ୍କ କଥା ବୁଝିଲି: ' + text },
+      { key:'as', test:/[\u0980-\u09ff]/, hello:'নমস্কাৰ। ভেস্পাৰ সাজু।', time:'এতিয়া সময় ' + time + '।', date:'আজি ' + date + '।', thanks:'আপোনাক স্বাগতম।', help:'মই অফলাইনত সময়, তাৰিখ আৰু সাধাৰণ প্ৰশ্নত সহায় কৰিব পাৰোঁ।', other:'মই আপোনাৰ কথা বুজিলোঁ: ' + text }
+    ];
+    let language = languages.find(item => item.test.test(text));
+    if(!language && /\b(namaste|namaskar|hello|hi|hey)\b/.test(prompt)) language = languages[0];
+    if(!language && /\b(time|samay|waqt|vakh|સમય|वेळ)\b/.test(prompt)) language = languages[0];
+    if(!language) language = { key:'en', hello:'Hello. Vesper is online and ready.', time:'It is ' + time + ' where you are.', date:'Today is ' + date + '.', thanks:'You are welcome.', help:'I can answer simple questions locally, tell you the time and date, and respond to voice or text commands.', other:'I understood you: ' + text };
+    if(/\b(hello|hi|hey|namaste|namaskar)\b/.test(prompt) || /नमस्ते|नमस्कार|નમસ્તે|નમસ્કાર|नमस्कार|নমস্কার|வணக்கம்|నమస్కారం|ನಮಸ್ಕಾರ|നമസ്കാരം|ਸਤ ਸ੍ਰੀ ਅਕਾਲ|السلام علیکم|ନମସ୍କାର|নমস্কাৰ/.test(text)) return language.hello;
+    if(/\b(time|clock|samay|waqt)\b/.test(prompt) || /समय|वक्त|वेळ|સમય|وقت|সময়|நேரம்|సమయం|ಸಮಯ|സമയം|ਸਮਾਂ|ସମୟ/.test(text)) return language.time;
+    if(/\b(date|day|today)\b/.test(prompt) || /तारीख|दिन|आज|તારીખ|दिवस|তারিখ|আজ|தேதி|இன்று|తేదీ|ఈ రోజు|ದಿನಾಂಕ|ಇಂದು|തീയതി|ഇന്ന്|ਤਾਰੀਖ|ਅੱਜ|تاریخ|آج|ତାରିଖ|ଆଜି|তাৰিখ|আজি/.test(text)) return language.date;
+    if(/\b(thank|thanks)\b/.test(prompt) || /धन्यवाद|આભાર|धन्यवाद|ধন্যবাদ|நன்றி|ధన్యవాదాలు|ಧನ್ಯವಾದ|നന്ദി|ਧੰਨਵਾਦ|شکریہ|ଧନ୍ୟବାଦ|ধন্যবাদ/.test(text)) return language.thanks;
+    if(/\b(help|what can you do)\b/.test(prompt) || /मदद|મદદ|मदत|সাহায্য|உதவி|సహాయం|ಸಹಾಯ|സഹായം|ਮਦਦ|مدد|ସାହାଯ୍ୟ|সহায়/.test(text)) return language.help;
+    return language.other;
   }
 
   async function askBrain(messages){
